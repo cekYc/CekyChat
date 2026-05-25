@@ -1,0 +1,12 @@
+/target
+library_integration_guide.md
+
+# Database files
+*.redb
+
+# Identity keys
+identity.key
+*.key
+
+# Downloads directory
+downloads/

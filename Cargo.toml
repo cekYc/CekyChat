@@ -1,0 +1,23 @@
+[package]
+name = "CekyChat"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+iced = "0.12"
+tokio = { version = "1.0", features = ["full"] }
+ceky-node = { git = "https://github.com/cekYc/ceky-p2p.git", branch = "main" }
+ceky-telemetry = { git = "https://github.com/cekYc/ceky-p2p.git", branch = "main" }
+ceky-crypto = { git = "https://github.com/cekYc/ceky-p2p.git", branch = "main" }
+
+# Local-first DB
+redb = "2.1"
+
+# Serialization for P2P events
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Async & threading utilities
+crossbeam-channel = "0.5"
+tokio-util = "0.7"
+chrono = "0.4"
