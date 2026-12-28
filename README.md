@@ -1,63 +1,132 @@
 # CekyChat
 
-CekyChat is a modern, fully decentralized, and secure peer-to-peer (P2P) messaging application built with Rust and Iced.
+A messenger without servers. Messages and files go directly from you to your friends, encrypted end
+to end. There is no account, no phone number, and nobody in between who stores what you write.
 
-What makes CekyChat truly special is that it is **powered entirely by our custom-built P2P engine: [cekyP2P](https://github.com/cekYc/ceky-p2p)**. Instead of relying on centralized servers or third-party networking solutions, CekyChat utilizes a robust, end-to-end encrypted, and DHT-enabled network architecture built from scratch.
+It runs on [cekyP2P](https://github.com/cekYc/ceky-p2p), a peer-to-peer engine written from scratch
+in Rust, with an interface made with [Iced](https://github.com/iced-rs/iced).
+
+| Light | Dark |
+|---|---|
+| ![Conversation in light mode](docs/light.png) | ![Conversation in dark mode](docs/dark.png) |
 
 ## Features
 
-- **True Peer-to-Peer:** No central servers. All messages are routed directly between peers using the `cekyP2P` engine.
-- **End-to-End Encryption:** Powered by Noise Protocol Framework (XX Pattern) with Ed25519 identity verification and X25519 key exchange.
-- **DHT (Distributed Hash Table):** Find and connect to your friends using only their unique **Peer ID**, without needing to know their current IP address.
-- **Modern UI:** Built with [Iced](https://github.com/iced-rs/iced), featuring a responsive, hardware-accelerated interface with dark and light themes.
-- **Local-First Storage:** All your contacts and message histories are securely stored on your own device using `redb`.
+- **Private:** every connection is encrypted and both sides prove who they are
+- **Works offline:** messages you write while a friend is away are delivered when you are both online
+- **Honest check marks:** ✓✓ means that your friend's computer has stored the message
+- **Files of any size:** the receiver decides, and interrupted transfers continue where they stopped
+- **You decide who reaches you:** strangers have to ask first, and can be blocked
+- **Yours:** conversations are stored on your computer only
 
-## How It Works
+## Install
 
-CekyChat acts as a graphical frontend for the `cekyP2P` ecosystem. When you run CekyChat:
-1. It initializes a local `ceky-node` instance.
-2. It generates a unique cryptographic `identity.key` (if it doesn't exist) which serves as your permanent address (Peer ID) on the network.
-3. The application connects to the P2P network and maintains a secure event loop using Tokio.
-
-## Getting Started
-
-### Prerequisites
-- [Rust](https://rustup.rs/) (edition 2024 compatible)
-
-### Installation & Running
-
-Clone the repository and run the application:
+You need [Rust](https://rustup.rs/) 1.95 or newer.
 
 ```bash
 git clone https://github.com/cekYc/CekyChat.git
-cd CekyChat
-cargo run
 ```
-
-### Running Multiple Instances Locally (Testing)
-If you want to test the application locally with multiple instances without port or database conflicts:
 
 ```bash
-# Terminal 1 (Main node)
-cargo run
-
-# Terminal 2 (Test node in a different directory)
-mkdir test_node
-cd test_node
-cargo run --manifest-path ../CekyChat/Cargo.toml -- --port 18181 --db test_node.redb
+cd CekyChat
 ```
 
-## Adding Contacts
-You can add contacts using either their IP address (e.g., `127.0.0.1:9741`) or their **Peer ID** (e.g., `d647303843f55d2fe...`). When a Peer ID is used, the underlying `cekyP2P` engine's DHT implementation will automatically locate and route messages to that peer across the network.
+```bash
+cargo run --release
+```
 
-## Powered by cekyP2P
-This application relies on the following modular crates from our engine:
-- `ceky-node`: Core P2P networking and state management.
-- `ceky-crypto`: Noise protocol handshakes, encryption, and cryptographic identity.
-- `ceky-protocol`: Wire-level frame serialization and message types.
-- `ceky-transport`: TCP/UDP wrappers and socket management.
-- `ceky-dht`: Kademlia-inspired routing and node lookup.
-- `ceky-telemetry`: Network metrics and monitoring.
+On Linux, the usual desktop libraries are needed as well: `libxkbcommon`, `libwayland-client` or
+`libxkbcommon-x11`, and a Vulkan or OpenGL driver. Without a working graphics driver the app falls
+back to software rendering.
+
+## Add a friend
+
+1. Click the **add friend** button next to the search field
+2. Copy your address and send it to your friend, for example by e-mail
+3. Your friend pastes it into the same dialog. You get a request, accept it, done
+
+An address looks like `ceky:d6473038…@192.168.1.20:9741`. The long part is your permanent identity.
+The part after the `@` is where you can be found right now, and is only a hint.
+
+### Over the internet
+
+On the same network friends find each other by themselves. Between different networks, routers
+usually block incoming connections, so one of these is needed:
+
+- **A meeting point.** Any computer with a public address, such as a small rented server, running
+  the engine's node program. Both of you add its address under *Settings → Meeting points*. It
+  introduces you to each other, and passes your encrypted messages on if you cannot connect directly.
+
+  ```bash
+  cargo install --git https://github.com/cekYc/ceky-p2p.git ceky-node
+  ```
+
+  ```bash
+  ceky-node --daemon
+  ```
+
+- **Port forwarding.** One of you forwards TCP port 9741 to their computer in the router settings.
+
+## Your data
+
+| System | Location |
+|---|---|
+| Windows | `%APPDATA%\CekyChat\data` |
+| macOS | `~/Library/Application Support/CekyChat` |
+| Linux | `~/.local/share/cekychat` |
+
+- `identity.key` is your identity. Whoever has this file can pretend to be you, and if you lose it
+  your friends have to add you again. Keep a backup in a safe place
+- `chat.redb` holds your contacts and messages. It is not encrypted, so protect your computer
+
+Received files are saved to `CekyChat` in your downloads folder.
+
+## Several instances on one computer
+
+Each instance needs its own data directory. This is the easiest way to try the app alone.
+
+```bash
+cargo run -- --data-dir /tmp/alice
+```
+
+```bash
+cargo run -- --data-dir /tmp/bob
+```
+
+## Development
+
+```
+src/
+├── main.rs       command line, window
+├── app.rs        state of the window, reacts to clicks and updates
+├── ui/           what it looks like
+├── theme.rs      colors and styles
+├── backend.rs    contacts, sending, receiving. Works without a window
+├── packet.rs     what two apps say to each other
+└── store.rs      the database
+```
+
+`app` and `backend` run independently and exchange `Command`s and `Update`s.
+
+```bash
+cargo test
+```
+
+The tests include complete conversations between two backends over the real network stack, and use
+the interface by clicking and typing. To get pictures of the main screens:
+
+```bash
+CEKYCHAT_PICTURES=target cargo test app::
+```
+
+To work on the engine at the same time, add this to `Cargo.toml` without committing it:
+
+```toml
+[patch."https://github.com/cekYc/ceky-p2p.git"]
+ceky-node = { path = "../ceky-p2p/crates/ceky-node" }
+```
 
 ## License
-MIT License
+
+MIT. The [Inter](https://rsms.me/inter/) font is licensed under the SIL Open Font License, the
+[Lucide](https://lucide.dev/) icons under the ISC License.
