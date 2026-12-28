@@ -1,12 +1,6 @@
 /target
-library_integration_guide.md
 
-# Database files
+# Data of instances started with --data-dir inside the project
 *.redb
-
-# Identity keys
-identity.key
 *.key
-
-# Downloads directory
 downloads/

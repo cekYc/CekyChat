@@ -1,23 +1,61 @@
 [package]
-name = "CekyChat"
-version = "0.1.0"
+name = "cekychat"
+version = "0.2.0"
 edition = "2024"
+rust-version = "1.95"
+description = "A peer-to-peer messenger without servers"
+license = "MIT"
 
 [dependencies]
-iced = "0.12"
-tokio = { version = "1.0", features = ["full"] }
-ceky-node = { git = "https://github.com/cekYc/ceky-p2p.git", branch = "main" }
-ceky-telemetry = { git = "https://github.com/cekYc/ceky-p2p.git", branch = "main" }
-ceky-crypto = { git = "https://github.com/cekYc/ceky-p2p.git", branch = "main" }
+# The peer-to-peer engine. Pinned, since both sides of a chat have to speak the
+# same protocol version.
+ceky-node = { git = "https://github.com/cekYc/ceky-p2p.git", rev = "8a87095721c7359ca869cffa2e8451ff1a54eaf7", default-features = false }
 
-# Local-first DB
-redb = "2.1"
+iced = { version = "0.14", default-features = false, features = [
+    "advanced-shaping",
+    "crisp",
+    "linux-theme-detection",
+    "svg",
+    "tiny-skia",
+    "tokio",
+    "wayland",
+    "web-colors",
+    "wgpu",
+    "x11",
+] }
 
-# Serialization for P2P events
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-
-# Async & threading utilities
-crossbeam-channel = "0.5"
-tokio-util = "0.7"
 chrono = "0.4"
+clap = { version = "4", features = ["derive"] }
+directories = "6"
+open = "5"
+rand = "0.9"
+redb = "2"
+rfd = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+iced_test = "0.14"
+tempfile = "3"
+
+# Drawing and encryption are sluggish without optimization. Only these, since
+# optimizing every dependency makes the first build take several minutes.
+[profile.dev.package]
+ceky-crypto = { opt-level = 3 }
+ceky-protocol = { opt-level = 3 }
+ceky-transfer = { opt-level = 3 }
+chacha20 = { opt-level = 3 }
+cosmic-text = { opt-level = 3 }
+curve25519-dalek = { opt-level = 3 }
+poly1305 = { opt-level = 3 }
+sha2 = { opt-level = 3 }
+swash = { opt-level = 3 }
+tiny-skia = { opt-level = 3 }
+
+[profile.release]
+lto = "thin"
+strip = true
